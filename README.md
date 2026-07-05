@@ -10,7 +10,7 @@ Proyecto de Sistemas Operativos: implementación de un planificador **MLFQ (Mult
 |------|-----------|
 | `main` | Este README y estructura general del proyecto |
 | `Documentacion-XV6-Original` | Análisis del planificador original: código fuente comentado, estados de procesos, estructuras de datos y funciones del scheduler de xv6 |
-| `Implementacion-MLFQ` | Código fuente modificado con el nuevo planificador MLFQ (4 colas), programa de prueba `testproc` y resultados de las métricas comparativas |
+| `MLFQ-implementacion` | Código fuente modificado con el nuevo planificador MLFQ (4 colas), programa de prueba `testproc` y resultados de las métricas comparativas |
 
 > La documentación completa del proyecto (análisis teórico, diseño, tablas comparativas y conclusiones) está en el archivo `DOCUMENTACION_SO_MEJORADA.docx`, disponible en la rama `Documentacion-XV6-Original`.
 
@@ -35,19 +35,29 @@ sudo apt install qemu-system-x86 gcc make git
 ```bash
 git clone https://github.com/andres-rengifo-code/Modificacion_Sistema_Operativo_XV.git
 cd Modificacion_Sistema_Operativo_XV
+cd xv6-public
+```
+
+### Otorgar permisos
+
+```bash
+chmod +x sign.pl
+chmod +x vectors.pl
 ```
 
 ### Correr el xv6 original (Round Robin)
 
 ```bash
 git checkout Documentacion-XV6-Original
+make clean
 make qemu
 ```
 
 ### Correr el xv6 modificado (MLFQ)
 
 ```bash
-git checkout Implementacion-MLFQ
+git checkout MLFQ-implementacion
+make clean
 make qemu
 ```
 
@@ -55,7 +65,7 @@ Para salir de QEMU: `Ctrl + A`, luego `X`.
 
 ---
 
-##  Cambios realizados (rama `Implementacion-MLFQ`)
+##  Cambios realizados (rama `MLFQ-implementacion`)
 
 Los siguientes archivos fueron modificados respecto al xv6 original del MIT:
 
