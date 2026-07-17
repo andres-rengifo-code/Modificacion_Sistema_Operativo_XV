@@ -7,6 +7,27 @@
 #include "mmu.h"
 #include "proc.h"
 
+extern void getmemstats(struct memstats *);
+int
+sys_memstats(void)
+{
+    struct memstats m;
+    struct memstats *user_m;
+
+    if(argptr(0, (void*)&user_m, sizeof(*user_m)) < 0)
+        return -1;
+
+    getmemstats(&m);
+
+    if(copyout(myproc()->pgdir,
+               (uint)user_m,
+               &m,
+               sizeof(m)) < 0)
+        return -1;
+
+    return 0;
+}
+
 int
 sys_fork(void)
 {

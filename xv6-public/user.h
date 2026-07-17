@@ -1,6 +1,11 @@
 struct stat;
 struct rtcdate;
 
+//metricas
+struct memstats;
+
+int memstats(struct memstats *);
+
 // system calls
 int fork(void);
 int exit(void) __attribute__((noreturn));

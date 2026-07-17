@@ -9,6 +9,12 @@
 #include "mmu.h"
 #include "spinlock.h"
 
+// Contadores globales
+int total_allocaciones = 0;
+int total_liberaciones = 0;
+int paginas_en_uso = 0;
+int pico_paginas = 0;
+
 void freerange(void *vstart, void *vend);
 extern char end[]; // first address after kernel loaded from ELF file
                    // defined by the kernel linker script in kernel.ld
@@ -17,10 +23,12 @@ struct run {
   struct run *next;
 };
 
+/* Modificando de LIFO a FIFO*/
 struct {
   struct spinlock lock;
   int use_lock;
   struct run *freelist;
+  struct run *tail;
 } kmem;
 
 // Initialization happens in two phases.
@@ -69,9 +77,22 @@ kfree(char *v)
 
   if(kmem.use_lock)
     acquire(&kmem.lock);
+  /*De esta nueva fomra la pagina se guarda al final*/
   r = (struct run*)v;
-  r->next = kmem.freelist;
-  kmem.freelist = r;
+  r->next = 0;
+
+  if(kmem.freelist == 0){
+      kmem.freelist = r;
+      kmem.tail = r;
+  }else{
+      kmem.tail->next = r;
+      kmem.tail = r;
+  }
+  
+  total_liberaciones++;
+
+  if(paginas_en_uso > 0)
+    paginas_en_uso--;
   if(kmem.use_lock)
     release(&kmem.lock);
 }
@@ -86,11 +107,35 @@ kalloc(void)
 
   if(kmem.use_lock)
     acquire(&kmem.lock);
+  /*Por si la cola queda vacia, se limpia el puntero final*/
   r = kmem.freelist;
-  if(r)
+
+  if(r){
+    //metricas
+    total_allocaciones++;
+    paginas_en_uso++;
+
+    if(paginas_en_uso > pico_paginas)
+        pico_paginas = paginas_en_uso;
+
+
     kmem.freelist = r->next;
+      
+    if(kmem.freelist == 0)
+        kmem.tail = 0;
+  }
+  
   if(kmem.use_lock)
     release(&kmem.lock);
   return (char*)r;
 }
-
+void
+getmemstats(struct memstats *m)
+{
+    if(kmem.use_lock) acquire(&kmem.lock);
+    m->allocaciones = total_allocaciones;
+    m->liberaciones = total_liberaciones;
+    m->paginas_uso = paginas_en_uso;
+    m->pico_paginas = pico_paginas;
+    if(kmem.use_lock) release(&kmem.lock);
+}

@@ -188,3 +188,13 @@ void            clearpteu(pde_t *pgdir, char *uva);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x)/sizeof((x)[0]))
+
+//metricas
+struct memstats {
+  int allocaciones;
+  int liberaciones;
+  int paginas_uso;
+  int pico_paginas;
+};
+
+void getmemstats(struct memstats *m);
